@@ -13,8 +13,10 @@ Newspaper: Article scraping & curation
 Inspired by ``requests`` for its simplicity and powered by ``lxml`` for its speed; **newspaper**
 is a Python 2 library for extracting & curating articles from the web.
 
-Newspaper utilizes lxml and caching for speed. *Also, everything is in unicode*
+Newspaper wants to change the way people handle ``article extraction`` with ``a new, more precise
+layer of abstraction``. 
 
+Newspaper utilizes lxml and caching for speed. *Also, everything is in unicode*
 
 .. code-block:: pycon
 
@@ -22,8 +24,8 @@ Newspaper utilizes lxml and caching for speed. *Also, everything is in unicode*
 
     >>> cnn_paper = newspaper.build('http://cnn.com') # ~15 seconds 
 
-    >>> for article in cnn_paper.articles: 
-    >>>     print article.url # filters to only valid news urls
+    >>> for article in cnn_paper.articles: # filters urls 
+    >>>     print article.url 
 
     u'http://www.cnn.com/2013/11/27/justice/tucson-arizona-captive-girls/'
     u'http://www.cnn.com/2013/12/11/us/texas-teen-dwi-wreck/index.html'
@@ -39,26 +41,17 @@ Newspaper utilizes lxml and caching for speed. *Also, everything is in unicode*
     >>> print cnn_paper.feed_urls() 
     [u'http://rss.cnn.com/rss/cnn_crime.rss', u'http://rss.cnn.com/rss/cnn_tech.rss', ...] 
 
-    # ^ categories and feeds are cached for a day (adjustable) 
-    # ^ searches entire cnn sitemap to find the feeds, not just homepage
+    first_article = cnn_paper.articles[0]
 
+    first_article.download()
 
-    #### build articles, then download, parse, and perform NLP 
-    >>> for article in cnn_paper.articles[:5]:
-    >>>     article.download() # take's a while if you're downloading 1K+ articles
-
-    >>> print cnn_paper.articles[0].html
+    >>> print first_article.html # html fetched from download()
     u'<!DOCTYPE HTML><html itemscope itemtype="http://...'
     
-    # won't work, we only downloaded 5 articles
-    >>> print cnn_paper.articles[7].html 
+    >>> print cnn_paper.articles[7].html # won't work, only downloaded 5 articles
     u'' 
 
-
-    ### parse an article for it's text, authors, etc
-
-    >>> first_article = cnn_paper.articles[0]
-    >>> first_article.parse() 
+    >>> first_article.parse()  # parse html for body txt, authors, title..
 
     >>> print first_article.text
     u'Three sisters who were imprisoned for possibly...'
@@ -73,8 +66,7 @@ Newspaper utilizes lxml and caching for speed. *Also, everything is in unicode*
     u'Police: 3 sisters imprisoned in Tucson home'
 
 
-    #### extract nlp (must be on an already parsed article
-    >>> first_article.nlp()
+    >>> first_article.nlp() # must be on an already parse()'ed article
 
     >>> print first_article.summary
     u'...imprisoned for possibly a constant barrage...'
@@ -82,19 +74,30 @@ Newspaper utilizes lxml and caching for speed. *Also, everything is in unicode*
     >>> print first_article.keywords
     [u'music', u'Tucson', ... ]
 
-    # now try nlp() on an article that hasen't been downloaded
-    >>> print cnn_paper.articles[100].nlp()
+    >>> print cnn_paper.articles[100].nlp() # fail, not been downloaded yet
     Traceback (...
        ...
     ArticleException: You must parse an article before you try to..
 
 
-    #### some other news-source level functionality
+    >>> # some other news-source level functionality
+
     >>> print cnn_paper.brand
     u'cnn'
 
     >>> print cnn_paper.description
     u'CNN.com delivers the latest breaking news and information on the latest...'
+
+
+    >>> # a few hopefully useful easter eggs:
+
+    >>> newspaper.hot()[:5]
+    ['Ned Vizzini', Brian Boitano', Crossword Inventor', 'Alex and Sierra', 'Claire Davis']
+
+    >>> newspaper.popular_urls() 
+    ['http://slate.com', 'http://cnn.com', 'http://huffingtonpost.com', ...]
+
+    ^ just a few friendly suggestions if you forget the popular news sites!
 
 
 **IMPORTANT**
@@ -112,10 +115,9 @@ This is both to avoid duplicate articles and for speed.
 
     >>> cnn_paper = newspaper.build('http://cnn.com')
     >>> cnn_paper.size()
-    60 
-    # indicates that since we last ran build(), cnn has published 60 new articles!
+    60    # since we last ran build(), cnn published 60 new articles!
 
-    # If you'd like to opt out of memoization, init your newspapers with
+    >>> # If you'd like to opt out of memoization, init newspapers with
 
     >>> cnn_paper2 = newspaper.build('http://cnn.com', is_memo=False)
     >>> cnn_paper2.size()
@@ -156,13 +158,12 @@ Alternatively, you may use newspaper's lower level Article api.
     >>> print article.keywords
     [u'Thanksgiving', u'holliday', u'Walmart', ...]
 
+
 ``nlp()`` is expensive, as is ``parse()``, make sure you actually need them before calling them on
 all of your articles! In some cases, if you just need urls, even ``download()`` is not necessary.
 
 Newspaper stands on the giant shoulders of `lxml`_, `nltk`_, and `requests`_. Newspaper also uses much of
 `goose`_'s code internally. 
-
-**Sorry for the sloppy set-up so far, this is my first real package uploaded to pip i'm trying to fix the dist!**
 
 .. _`lxml`: http://lxml.de/
 .. _`nltk`: http://nltk.org/
